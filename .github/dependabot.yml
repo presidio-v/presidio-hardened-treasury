@@ -1,10 +1,17 @@
 version: 2
 updates:
   - package-ecosystem: "cargo"
-    directory: "/"
+    # fuzz/ has its own lockfile and feeds untrusted input to the same crates.
+    directories: ["/", "/fuzz"]
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    groups:
+      # Coupled crates (serde/serde_derive/serde_json) must move together, and
+      # cargo-deny judges the whole lockfile: one PR per week, not one per crate,
+      # so a fix for one advisory is never red on another crate's advisory.
+      cargo-minor-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
